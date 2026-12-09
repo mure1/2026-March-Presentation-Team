@@ -42,10 +42,25 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ```bash
 cp .env.example .env
 docker compose up -d      # Postgres(5433) と Mailpit(Web UI: http://localhost:8025)
+npm run db:migrate        # テーブル作成（初回、およびマイグレーション追加後）
+npm run db:seed           # 開発用アカウントの投入（何度流しても重複しない）
 npm run dev               # http://localhost:3000
 ```
 
-スキーマを変えたとき、または DB を初期状態に戻したいとき: `docker compose down -v && docker compose up -d`
+### DB マイグレーション（node-pg-migrate）
+
+SQL は `db/migrations/` に置きます。`-- Up Migration` と `-- Down Migration` の2つを書いてください。
+
+| コマンド | 内容 |
+|---|---|
+| `npm run db:create -- 名前` | 新しいマイグレーションの雛形を作る |
+| `npm run db:migrate` | 未適用のものを適用する |
+| `npm run db:rollback` | 直近の1件を戻す |
+| `npm run db:reset` | 全部戻して、再適用とシード投入をする（データは消える） |
+
+- 適用済みの記録は `pgmigrations` テーブルにあります。適用済みのファイルは書き換えず、変更は新しいファイルで足してください。
+- 開発用シードは `db/seed.sql` です。本番では流さないでください。
+- 以前の `db/init` 方式の DB が残っている場合は、`docker compose down -v` で作り直してから `db:migrate` と `db:seed` を実行してください。
 
 ### ログイン（開発用シードアカウント。パスワードはすべて `password123`）
 

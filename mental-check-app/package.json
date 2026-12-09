@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations up",
+    "db:rollback": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations down",
+    "db:create": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations create -j sql",
+    "db:seed": "node db/seed.mjs",
+    "db:reset": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations down --count Infinity && npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -26,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "node-pg-migrate": "^9.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
