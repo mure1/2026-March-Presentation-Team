@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 
-export default function LogoutButton({ className = '' }: { className?: string }) {
+export default function LogoutButton({
+  className = '',
+  variant = 'default',
+}: {
+  className?: string;
+  variant?: 'default' | 'dark';
+}) {
   const [busy, setBusy] = useState(false);
 
   const logout = async () => {
@@ -13,12 +19,17 @@ export default function LogoutButton({ className = '' }: { className?: string })
     window.location.href = '/login';
   };
 
+  const colorCls =
+    variant === 'dark'
+      ? 'text-slate-300 hover:text-white transition-colors'
+      : 'text-[#6e7773] hover:text-[#266b56]';
+
   return (
     <button
       type="button"
       onClick={logout}
       disabled={busy}
-      className={`inline-flex items-center gap-1.5 text-xs font-semibold text-[#6e7773] hover:text-[#266b56] cursor-pointer disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 ${colorCls} ${className}`}
     >
       <LogOut className="w-3.5 h-3.5" />
       ログアウト

@@ -25,37 +25,37 @@ const MOODS = [
   {
     id: 'very_good',
     label: 'とても良い',
-    color: '#1b8a6b',
-    bgLight: '#eef7f4',
-    borderLight: '#a7d7c8',
+    color: '#059669',
+    bgLight: '#ecfdf5',
+    borderLight: '#a7f3d0',
   },
   {
     id: 'good',
     label: '良い',
-    color: '#349878',
-    bgLight: '#f1f8f5',
-    borderLight: '#b8e0d2',
+    color: '#2563eb',
+    bgLight: '#eff6ff',
+    borderLight: '#bfdbfe',
   },
   {
     id: 'normal',
     label: 'ふつう',
-    color: '#7a8280',
-    bgLight: '#f4f5f4',
-    borderLight: '#d1d5d3',
+    color: '#64748b',
+    bgLight: '#f8fafc',
+    borderLight: '#cbd5e1',
   },
   {
     id: 'tired',
     label: '少し疲れた',
-    color: '#d98a2b',
-    bgLight: '#fdf7ef',
-    borderLight: '#f2d3ab',
+    color: '#d97706',
+    bgLight: '#fffbeb',
+    borderLight: '#fde68a',
   },
   {
     id: 'hard',
     label: 'つらい',
-    color: '#d64545',
-    bgLight: '#fdf2f2',
-    borderLight: '#f2b8b8',
+    color: '#e11d48',
+    bgLight: '#fff1f2',
+    borderLight: '#fecdd3',
   },
 ];
 
@@ -554,26 +554,26 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   const currentMoodObj = MOODS.find((m) => m.id === todayMood) || MOODS[1];
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#f4f3ee] text-[#2c3330] font-sans antialiased selection:bg-[#d5ebe3]">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#f0f4f9] text-slate-900 font-sans antialiased selection:bg-blue-100">
       {/* トースト通知 */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-[#265c4b] text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in">
-          <Sparkles className="w-4 h-4 text-[#a7e3cf]" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in">
+          <Sparkles className="w-4 h-4 text-cyan-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* モバイル用ヘッダー */}
-      <header className="md:hidden flex items-center justify-between bg-white border-b border-[#e8e7e1] px-4 py-3 sticky top-0 z-30">
+      <header className="md:hidden flex items-center justify-between bg-[#0b192c] border-b border-slate-800/80 text-white px-4 py-3 sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#e3f1ec] flex items-center justify-center text-[#2f7d64]">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shadow-blue-950/40">
             <Heart className="w-4 h-4 fill-current" />
           </div>
-          <span className="font-bold text-base tracking-tight text-[#2c3330]">こころ日和</span>
+          <span className="font-bold text-base tracking-tight text-white">こころ日和</span>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg text-[#5a6360] hover:bg-[#f4f3ee]"
+          className="p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
           aria-label="メニューを開く"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -582,17 +582,17 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
       {/* モバイル用ドロワーメニュー */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-20 bg-black/20 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)}>
+        <div className="md:hidden fixed inset-0 z-20 bg-slate-950/40 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)}>
           <div
-            className="w-64 h-full bg-white p-4 flex flex-col justify-between shadow-xl"
+            className="w-64 h-full bg-gradient-to-b from-[#0b192c] via-[#0d1f38] to-[#0f172a] border-r border-slate-800/80 p-4 flex flex-col justify-between shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
               <div className="flex items-center gap-2.5 px-2 py-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-[#e3f1ec] flex items-center justify-center text-[#2f7d64]">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shadow-blue-950/50">
                   <Heart className="w-4 h-4 fill-current" />
                 </div>
-                <span className="font-bold text-base text-[#2c3330]">こころ日和</span>
+                <span className="font-bold text-base text-white">こころ日和</span>
               </div>
               <nav className="space-y-1.5">
                 {navItems.map((item) => {
@@ -605,18 +605,22 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         setActiveTab(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${
                         isActive
-                          ? 'bg-[#e5f2ed] text-[#286b56] font-semibold'
-                          : 'text-[#5c6662] hover:bg-[#f7f7f4]'
+                          ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold shadow-md shadow-blue-950/40'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white font-medium'
                       }`}
                     >
                       <span className="flex items-center gap-3">
-                        <Icon className="w-4 h-4" />
+                        <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                         {item.label}
                       </span>
                       {item.badge > 0 && (
-                        <span className="w-5 h-5 rounded-full bg-[#68639c] text-white text-xs flex items-center justify-center font-semibold">
+                        <span
+                          className={`w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold ${
+                            isActive ? 'bg-white/20 text-white' : 'bg-indigo-500 text-white'
+                          }`}
+                        >
                           {item.badge}
                         </span>
                       )}
@@ -626,15 +630,15 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               </nav>
               {user.hasAdminMenu && (
                 <>
-                  <p className="px-3.5 mt-6 mb-2 text-[11px] font-semibold text-[#8a938f]">{adminMenuTitle(user.role)}</p>
+                  <p className="px-3.5 mt-6 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">{adminMenuTitle(user.role)}</p>
                   <nav className="space-y-1.5" aria-label={adminMenuTitle(user.role)}>
                     {adminNavFor(user.role).map(({ href, label, icon: Icon }) => (
                       <Link
                         key={href}
                         href={href}
-                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#5c6662] hover:bg-[#f7f7f4]"
+                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-4 h-4 text-slate-400" />
                         {label}
                       </Link>
                     ))}
@@ -643,14 +647,14 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               )}
             </div>
 
-            <div className="border-t border-[#ecebe6] pt-4 flex items-center gap-3 px-2">
-              <div className="w-9 h-9 rounded-full bg-[#e3f1ec] text-[#2f7d64] font-semibold text-sm flex items-center justify-center">
+            <div className="border-t border-white/10 pt-4 flex items-center gap-3 px-2">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500/25 to-cyan-400/25 border border-cyan-400/30 text-cyan-200 font-semibold text-sm flex items-center justify-center shrink-0">
                 {user.name.charAt(0)}
               </div>
-              <div>
-                <div className="text-sm font-semibold text-[#2c3330]">{user.name}</div>
-                <div className="text-xs text-[#8a938f]">{ROLE_LABELS[user.role]}</div>
-                <LogoutButton className="mt-1" />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-white truncate">{user.name}</div>
+                <div className="text-xs text-slate-400">{ROLE_LABELS[user.role]}</div>
+                <LogoutButton variant="dark" className="mt-1.5" />
               </div>
             </div>
           </div>
@@ -658,14 +662,14 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
       )}
 
       {/* デスクトップ用左サイドバー */}
-      <aside className="hidden md:flex md:w-60 lg:w-64 bg-white border-r border-[#eae9e4] flex-col justify-between shrink-0 sticky top-0 h-screen">
-        <div className="p-5">
+      <aside className="hidden md:flex md:w-60 lg:w-64 bg-gradient-to-b from-[#0b192c] via-[#0d1f38] to-[#0f172a] border-r border-slate-800/80 flex-col justify-between shrink-0 sticky top-0 h-screen">
+        <div className="p-5 overflow-y-auto">
           {/* ブランドロゴ */}
           <div className="flex items-center gap-2.5 px-2 mb-7">
-            <div className="w-8 h-8 rounded-full bg-[#e1f0eb] flex items-center justify-center text-[#2f7d64]">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shadow-blue-950/50">
               <Heart className="w-4 h-4 fill-current" />
             </div>
-            <span className="font-bold text-[15px] tracking-wide text-[#2c3330]">こころ日和</span>
+            <span className="font-bold text-[15px] tracking-wide text-white">こころ日和</span>
           </div>
 
           {/* ナビゲーション */}
@@ -677,18 +681,22 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-[#e6f3ee] text-[#266b56] font-semibold'
-                      : 'text-[#5b6561] hover:bg-[#f7f7f4] font-medium'
+                      ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold shadow-md shadow-blue-950/40'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white font-medium'
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#266b56]' : 'text-[#7b8581]'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                     {item.label}
                   </span>
                   {item.badge > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-[#6b66a1] text-white text-[11px] flex items-center justify-center font-bold">
+                    <span
+                      className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-indigo-500 text-white'
+                      }`}
+                    >
                       {item.badge}
                     </span>
                   )}
@@ -699,15 +707,15 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
           {user.hasAdminMenu && (
             <>
-              <p className="px-3.5 mt-7 mb-2 text-[11px] font-semibold text-[#8a938f]">{adminMenuTitle(user.role)}</p>
+              <p className="px-3.5 mt-7 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">{adminMenuTitle(user.role)}</p>
               <nav className="space-y-1.5" aria-label={adminMenuTitle(user.role)}>
                 {adminNavFor(user.role).map(({ href, label, icon: Icon }) => (
                   <Link
                     key={href}
                     href={href}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#5b6561] hover:bg-[#f7f7f4]"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
                   >
-                    <Icon className="w-4 h-4 text-[#7b8581]" />
+                    <Icon className="w-4 h-4 text-slate-400" />
                     {label}
                   </Link>
                 ))}
@@ -717,22 +725,22 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
         </div>
 
         {/* ユーザープロフィール（下部固定） */}
-        <div className="p-4 border-t border-[#efeee9]">
+        <div className="p-4 border-t border-white/10 bg-[#081322]/40">
           <div className="flex items-center gap-3 px-2 py-1">
-            <div className="w-9 h-9 rounded-full bg-[#e2f1ec] text-[#2c7860] font-semibold text-sm flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500/25 to-cyan-400/25 border border-cyan-400/30 text-cyan-200 font-semibold text-sm flex items-center justify-center shrink-0">
               {user.name.charAt(0)}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#2c3330] truncate">{user.name}</p>
-              <p className="text-xs text-[#8a938f]">{ROLE_LABELS[user.role]}</p>
-              <LogoutButton className="mt-1" />
+              <p className="text-sm font-semibold text-white truncate">{user.name}</p>
+              <p className="text-xs text-slate-400">{ROLE_LABELS[user.role]}</p>
+              <LogoutButton variant="dark" className="mt-1.5" />
             </div>
           </div>
         </div>
       </aside>
 
       {/* メインコンテンツエリア */}
-      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-9">
+      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
         <div className="max-w-3xl mx-auto">
           {/* =========================================================
               1. ホーム画面
@@ -741,19 +749,19 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
             <div className="space-y-5">
               {/* ヘッダー挨拶 */}
               <div className="mb-2">
-                <p className="text-xs font-medium text-[#7e8783] mb-1">{todayLabel}</p>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#262d2a] tracking-tight">
+                <p className="text-xs font-semibold tracking-wide text-slate-500 mb-1.5">{todayLabel}</p>
+                <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-[-0.02em] leading-tight">
                   おつかれさまです、さくらさん
                 </h1>
               </div>
 
               {/* いまの気持ち選択カード */}
-              <section className="bg-white rounded-2xl p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
+              <section className="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
                 <div className="text-center mb-5">
-                  <h2 className="text-base font-bold text-[#262d2a]">
+                  <h2 className="text-base font-bold text-slate-900">
                     いまの気持ちは、どれに近いですか？
                   </h2>
-                  <p className="text-xs text-[#858e8a] mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     ひとつ押すだけで記録できます。日報は書かなくても大丈夫。
                   </p>
                 </div>
@@ -768,17 +776,17 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         type="button"
                         onClick={() => handleSelectMood(mood.id)}
                         style={{
-                          backgroundColor: isSelected ? mood.bgLight : '#f8f8f6',
+                          backgroundColor: isSelected ? mood.bgLight : '#f8fafc',
                           borderColor: isSelected ? mood.color : 'transparent',
                         }}
                         className={`flex flex-col items-center justify-center py-3.5 sm:py-4 px-1 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
-                          isSelected ? 'shadow-xs' : 'hover:bg-[#f2f2ee]'
+                          isSelected ? 'shadow-xs' : 'hover:bg-slate-100/90'
                         }`}
                       >
                         <MoodFaceIcon moodId={mood.id} size={38} active={true} />
                         <span
                           className={`mt-2 text-[11px] sm:text-xs font-semibold tracking-tight ${
-                            isSelected ? 'text-[#262d2a]' : 'text-[#5b6561]'
+                            isSelected ? 'text-slate-900' : 'text-slate-600'
                           }`}
                         >
                           {mood.label}
@@ -789,12 +797,12 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 </div>
 
                 {/* 記録完了フィードバック＋ひとことメモ入力枠 */}
-                <div className="bg-[#e8f3ef] rounded-xl p-4 sm:p-5 transition-all">
+                <div className="bg-blue-50/80 border border-blue-100 rounded-xl p-4 sm:p-5 transition-all">
                   <div className="mb-3">
-                    <p className="text-xs sm:text-sm font-bold text-[#225948]">
+                    <p className="text-xs sm:text-sm font-bold text-blue-900">
                       「{currentMoodObj.label}」を記録しました（{recordedTime}）
                     </p>
-                    <p className="text-xs text-[#4a7869] mt-0.5">
+                    <p className="text-xs text-blue-700/80 mt-0.5">
                       記録ありがとうございます。今日も自分のペースで。
                     </p>
                   </div>
@@ -805,43 +813,43 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                       value={quickMemo}
                       onChange={(e) => setQuickMemo(e.target.value)}
                       placeholder="ひとことメモ（任意）"
-                      className="flex-1 bg-white border border-[#d2e4dd] rounded-xl px-3.5 py-2.5 text-sm text-[#2c3330] placeholder-[#9aa39f] focus:outline-none focus:ring-2 focus:ring-[#327a63]/30"
+                      className="flex-1 bg-white border border-blue-200/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                     />
                     <button
                       type="submit"
-                      className="bg-[#327a63] hover:bg-[#286451] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-colors shrink-0 cursor-pointer"
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors shrink-0 cursor-pointer"
                     >
                       メモを残す
                     </button>
                   </form>
 
                   {savedQuickMemo && (
-                    <div className="mt-2.5 text-xs text-[#265c4b] bg-white/70 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <div className="mt-2.5 text-xs text-blue-900 bg-white/80 border border-blue-200/60 rounded-lg px-3 py-2 flex items-center justify-between">
                       <span>送信済みメモ：「{savedQuickMemo}」</span>
-                      <span className="text-[11px] text-[#558576]">リーダーに共有中</span>
+                      <span className="text-[11px] font-medium text-blue-600">リーダーに共有中</span>
                     </div>
                   )}
                 </div>
 
-                <p className="text-center text-[11px] text-[#929b97] mt-4">
+                <p className="text-center text-[11px] text-slate-400 mt-4">
                   記録はあなたとリーダーだけが見られます。気持ちは何度でも変えられます。
                 </p>
               </section>
 
               {/* リーダーからの質問カード */}
-              <section className="bg-[#eeedf7] rounded-2xl p-5 sm:p-6 border border-[#e0dff0]">
+              <section className="bg-gradient-to-br from-indigo-50/90 to-blue-50/70 rounded-2xl p-5 sm:p-6 border border-indigo-200/70 shadow-sm">
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="inline-block bg-white text-[#5d5894] text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs">
+                  <span className="inline-block bg-white text-indigo-700 border border-indigo-200/70 text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs">
                     リーダーからの質問
                   </span>
                   {leaderAnswer && (
-                    <span className="text-xs font-medium text-[#5d5894] flex items-center gap-1">
+                    <span className="text-xs font-semibold text-indigo-700 flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> 回答済み（リーダー画面に反映）
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-sm sm:text-base font-bold text-[#2b2a3d] mb-3.5">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-3.5">
                   最近、ほっとできた瞬間はありましたか？
                 </h3>
 
@@ -855,8 +863,8 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         onClick={() => handleAnswerQuestion(option)}
                         className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                           isPicked
-                            ? 'bg-[#635e9c] text-white shadow-xs'
-                            : 'bg-white text-[#3d3b54] hover:bg-[#f8f8fc] border border-[#dcdbef]'
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-slate-700 hover:bg-indigo-50/80 border border-indigo-200/80'
                         }`}
                       >
                         {option}
@@ -865,17 +873,17 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                   })}
                 </div>
 
-                <p className="text-[11px] text-[#7a7894]">答えられるときで大丈夫です。</p>
+                <p className="text-[11px] text-indigo-700/70">答えられるときで大丈夫です。</p>
               </section>
 
               {/* 最近の気持ち（直近7日分） */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-bold text-[#262d2a]">最近の気持ち</h3>
+                  <h3 className="text-sm font-bold text-slate-900">最近の気持ち</h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab('reflection')}
-                    className="text-xs font-semibold text-[#2d7a62] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
                   >
                     ふりかえる
                   </button>
@@ -889,17 +897,17 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                     <div
                       key={idx}
                       className={`flex flex-col items-center py-2.5 px-1 rounded-xl ${
-                        item.isToday ? 'bg-[#e9f4f0] ring-1 ring-[#b7ddd0]' : ''
+                        item.isToday ? 'bg-blue-50 ring-1 ring-blue-200' : ''
                       }`}
                     >
                       {item.mood ? (
                         <MoodFaceIcon moodId={item.mood} size={30} />
                       ) : (
-                        <div className="w-[30px] h-[30px] rounded-full border-2 border-dashed border-[#dcdcd6]" />
+                        <div className="w-[30px] h-[30px] rounded-full border-2 border-dashed border-slate-200" />
                       )}
                       <span
                         className={`mt-1.5 text-[11px] ${
-                          item.isToday ? 'font-bold text-[#266b56]' : 'text-[#88918d]'
+                          item.isToday ? 'font-bold text-blue-700' : 'text-slate-500'
                         }`}
                       >
                         {item.label}
@@ -910,20 +918,20 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               </section>
 
               {/* 日報を書く誘導バナー */}
-              <section className="bg-white rounded-2xl p-5 sm:px-6 sm:py-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <section className="bg-white rounded-2xl p-5 sm:px-6 sm:py-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-[#262d2a]">日報を書く</h3>
-                    <span className="text-[11px] font-medium bg-[#f1f1ed] text-[#78807d] px-2 py-0.5 rounded-md">
+                    <h3 className="text-sm font-bold text-slate-900">日報を書く</h3>
+                    <span className="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
                       任意
                     </span>
                     {todayReportSubmitted && (
-                      <span className="text-[11px] font-semibold bg-[#e4f2ed] text-[#286b56] px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2 py-0.5 rounded-md">
                         本日送信済み
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#858e8a] mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     書きたいことがある日だけでも大丈夫です。
                   </p>
                 </div>
@@ -931,7 +939,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab('report')}
-                  className="px-5 py-2.5 rounded-xl border border-[#c9dcd5] text-[#2a6f59] hover:bg-[#f0f7f4] text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                  className="px-5 py-2.5 rounded-xl border border-blue-200 text-blue-700 hover:bg-blue-50 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
                 >
                   {todayReportSubmitted ? '日報を編集する' : '日報を書く'}
                 </button>
@@ -945,14 +953,14 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
           {activeTab === 'report' && (
             <form onSubmit={handleSubmitReport} className="space-y-5">
               <div>
-                <p className="text-xs font-medium text-[#7e8783] mb-1">{todayLabel}</p>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#262d2a]">今日の日報</h1>
-                <p className="text-xs text-[#858e8a] mt-1">書ける項目だけで大丈夫です。</p>
+                <p className="text-xs font-semibold tracking-wide text-slate-500 mb-1.5">{todayLabel}</p>
+                <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 leading-tight">今日の日報</h1>
+                <p className="text-sm text-slate-500 mt-1">書ける項目だけで大丈夫です。</p>
               </div>
 
               {/* いまの気持ち */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                <h2 className="text-sm font-bold text-[#262d2a] mb-3.5">いまの気持ち</h2>
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <h2 className="text-sm font-bold text-slate-900 mb-3.5">いまの気持ち</h2>
                 <div className="grid grid-cols-5 gap-2 sm:gap-3">
                   {MOODS.map((mood) => {
                     const isSelected = todayMood === mood.id;
@@ -962,13 +970,13 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         type="button"
                         onClick={() => setTodayMood(mood.id)}
                         style={{
-                          backgroundColor: isSelected ? mood.bgLight : '#f8f8f6',
+                          backgroundColor: isSelected ? mood.bgLight : '#f8fafc',
                           borderColor: isSelected ? mood.color : 'transparent',
                         }}
                         className="flex flex-col items-center justify-center py-3 px-1 rounded-2xl border-2 transition-all cursor-pointer"
                       >
                         <MoodFaceIcon moodId={mood.id} size={34} />
-                        <span className="mt-1.5 text-[11px] sm:text-xs font-semibold text-[#3c4441]">
+                        <span className={`mt-1.5 text-[11px] sm:text-xs font-semibold ${isSelected ? 'text-slate-900' : 'text-slate-600'}`}>
                           {mood.label}
                         </span>
                       </button>
@@ -978,33 +986,33 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               </section>
 
               {/* 業務時間 */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                <h2 className="text-sm font-bold text-[#262d2a] mb-3.5">業務時間</h2>
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <h2 className="text-sm font-bold text-slate-900 mb-3.5">業務時間</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block text-xs text-[#7e8783] mb-1.5">開始</label>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">開始</label>
                     <div className="relative">
                       <input
                         type="time"
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="w-full border border-[#e0dfd9] rounded-xl px-3.5 py-2.5 text-sm text-[#2c3330] focus:outline-none focus:border-[#327a63]"
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#7e8783] mb-1.5">終了</label>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">終了</label>
                     <div className="relative">
                       <input
                         type="time"
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        className="w-full border border-[#e0dfd9] rounded-xl px-3.5 py-2.5 text-sm text-[#2c3330] focus:outline-none focus:border-[#327a63]"
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#7e8783] mb-1.5">休憩（分）</label>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">休憩（分）</label>
                     <input
                       type="number"
                       min="0"
@@ -1012,22 +1020,22 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                       step="15"
                       value={breakMinutes}
                       onChange={(e) => setBreakMinutes(e.target.value)}
-                      className="w-full border border-[#e0dfd9] rounded-xl px-3.5 py-2.5 text-sm text-[#2c3330] focus:outline-none focus:border-[#327a63]"
+                      className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                     />
                   </div>
                 </div>
-                <p className="mt-3 text-xs text-[#69736f]">
-                  実働 <span className="text-base font-bold text-[#262d2a] mx-0.5">{actualWorkHoursText}</span> 時間
+                <p className="mt-3 text-xs text-slate-500">
+                  実働 <span className="text-base font-bold text-slate-900 mx-0.5 tabular-nums">{actualWorkHoursText}</span> 時間
                 </p>
               </section>
 
               {/* 目標の評価・良かったこと・課題点・その他 */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6] space-y-5">
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
                 {/* 今日の目標はどうでしたか */}
                 <div>
                   <div className="flex items-center gap-2 mb-2.5">
-                    <label className="text-sm font-bold text-[#262d2a]">今日の目標はどうでしたか</label>
-                    <span className="text-[11px] text-[#8c9591]">任意</span>
+                    <label className="text-sm font-bold text-slate-900">今日の目標はどうでしたか</label>
+                    <span className="text-[11px] text-slate-400">任意</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {['達成できた', 'おおむね達成', 'もう少し'].map((choice) => {
@@ -1039,8 +1047,8 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                           onClick={() => setGoalEval(active ? '' : choice)}
                           className={`px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                             active
-                              ? 'bg-[#e6f3ee] border-[#327a63] text-[#266b56]'
-                              : 'bg-white border-[#e0dfd9] text-[#5c6662] hover:bg-[#f8f8f6]'
+                              ? 'bg-blue-50 border-blue-600 text-blue-700'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                         >
                           {choice}
@@ -1053,45 +1061,45 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 {/* 良かったこと */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-bold text-[#262d2a]">良かったこと</label>
-                    <span className="text-[11px] text-[#8c9591]">小さなことでも</span>
+                    <label className="text-sm font-bold text-slate-900">良かったこと</label>
+                    <span className="text-[11px] text-slate-400">小さなことでも</span>
                   </div>
                   <textarea
                     rows={3}
                     value={goodPoint}
                     onChange={(e) => setGoodPoint(e.target.value)}
                     placeholder="例：朝の打ち合わせで認識を合わせられた"
-                    className="w-full border border-[#e0dfd9] rounded-xl p-3.5 text-sm text-[#2c3330] placeholder-[#a3aca8] focus:outline-none focus:border-[#327a63]"
+                    className="w-full border border-slate-200 rounded-xl p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                   />
                 </div>
 
                 {/* 課題点 */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-bold text-[#262d2a]">課題点</label>
-                    <span className="text-[11px] text-[#8c9591]">困っていること、気になること</span>
+                    <label className="text-sm font-bold text-slate-900">課題点</label>
+                    <span className="text-[11px] text-slate-400">困っていること、気になること</span>
                   </div>
                   <textarea
                     rows={3}
                     value={issuePoint}
                     onChange={(e) => setIssuePoint(e.target.value)}
                     placeholder="例：仕様の確認に時間がかかっている"
-                    className="w-full border border-[#e0dfd9] rounded-xl p-3.5 text-sm text-[#2c3330] placeholder-[#a3aca8] focus:outline-none focus:border-[#327a63]"
+                    className="w-full border border-slate-200 rounded-xl p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                   />
                 </div>
 
                 {/* その他 */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-bold text-[#262d2a]">その他</label>
-                    <span className="text-[11px] text-[#8c9591]">任意</span>
+                    <label className="text-sm font-bold text-slate-900">その他</label>
+                    <span className="text-[11px] text-slate-400">任意</span>
                   </div>
                   <textarea
                     rows={3}
                     value={otherNote}
                     onChange={(e) => setOtherNote(e.target.value)}
                     placeholder="相談したいこと、共有したいことなど"
-                    className="w-full border border-[#e0dfd9] rounded-xl p-3.5 text-sm text-[#2c3330] placeholder-[#a3aca8] focus:outline-none focus:border-[#327a63]"
+                    className="w-full border border-slate-200 rounded-xl p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                   />
                 </div>
               </section>
@@ -1100,7 +1108,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               <div className="pt-1 pb-6">
                 <button
                   type="submit"
-                  className="w-full bg-[#357c65] hover:bg-[#296552] text-white font-bold text-sm py-3.5 rounded-full shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-bold text-sm py-3.5 rounded-full shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   日報を送信する
@@ -1117,15 +1125,15 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               {/* ヘッダーと年月セレクタ */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-bold text-[#262d2a]">ふりかえり</h1>
-                  <p className="text-xs text-[#858e8a] mt-1">気持ちの波は、あって自然です。</p>
+                  <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 leading-tight">ふりかえり</h1>
+                  <p className="text-sm text-slate-500 mt-1">気持ちの波は、あって自然です。</p>
                 </div>
 
                 <div className="relative self-start sm:self-auto">
                   <select
                     value={selectedMonth}
                     onChange={(e) => setSelectedMonth(e.target.value)}
-                    className="appearance-none bg-white border border-[#e0dfd9] rounded-xl pl-4 pr-9 py-2 text-xs sm:text-sm font-semibold text-[#2c3330] focus:outline-none cursor-pointer"
+                    className="appearance-none bg-white border border-slate-200 rounded-xl pl-4 pr-9 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs focus:outline-none focus:border-blue-600 cursor-pointer"
                   >
                     {monthOptions.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -1133,14 +1141,14 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-[#7b8581] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
               {/* カレンダーカード */}
-              <section className="bg-white rounded-2xl p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
+              <section className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80">
                 {/* 曜日ヘッダー */}
-                <div className="grid grid-cols-7 text-center text-[11px] font-medium text-[#8a938f] mb-2">
+                <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-2">
                   {['日', '月', '火', '水', '木', '金', '土'].map((w) => (
                     <div key={w} className="py-1">
                       {w}
@@ -1164,13 +1172,13 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         onClick={() => rec && setSelectedDay(isSelected ? null : day)}
                         className={`h-14 sm:h-16 rounded-xl flex flex-col items-center justify-between py-1.5 px-1 transition-all ${
                           rec
-                            ? 'bg-[#f8f8f5] hover:bg-[#eff5f2] cursor-pointer'
-                            : 'bg-[#fbfbf9] cursor-default'
-                        } ${isSelected ? 'ring-2 ring-[#327a63] bg-[#edf6f3]' : ''}`}
+                            ? 'bg-slate-50 hover:bg-blue-50/60 cursor-pointer'
+                            : 'bg-slate-50/40 cursor-default'
+                        } ${isSelected ? 'ring-2 ring-blue-600 bg-blue-50' : ''}`}
                       >
                         <span
                           className={`text-[11px] font-medium ${
-                            isCurrentMonth && day === today.day ? 'text-[#286b56] font-bold' : 'text-[#6e7773]'
+                            isCurrentMonth && day === today.day ? 'text-blue-700 font-bold' : 'text-slate-600'
                           }`}
                         >
                           {day}
@@ -1179,10 +1187,10 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         {rec ? (
                           <div className="flex flex-col items-center">
                             <MoodFaceIcon moodId={rec.mood} size={24} />
-                            {/* 日報ありの紫ドット */}
+                            {/* 日報ありのインディゴドット */}
                             <span
                               className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                                rec.hasReport ? 'bg-[#6b66a1]' : 'bg-transparent'
+                                rec.hasReport ? 'bg-indigo-500' : 'bg-transparent'
                               }`}
                             />
                           </div>
@@ -1195,9 +1203,9 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 </div>
 
                 {/* 凡例 */}
-                <div className="flex items-center gap-4 mt-4 pt-2 text-[11px] text-[#7e8783]">
+                <div className="flex items-center gap-4 mt-4 pt-2 text-[11px] text-slate-500">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#6b66a1]" />
+                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
                     日報あり
                   </span>
                   <span>日付を押すと内容を表示します</span>
@@ -1205,28 +1213,28 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
                 {/* 選択された日付のプレビュー表示 */}
                 {selectedDay && allMonthRecords[selectedDay] && (
-                  <div className="mt-4 p-4 rounded-xl bg-[#f4f8f6] border border-[#d7e8e1] text-xs space-y-1.5">
+                  <div className="mt-4 p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 text-xs space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#265c4b]">
+                      <span className="font-bold text-blue-800">
                         {allMonthRecords[selectedDay].dateStr} の詳細
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedDay(null)}
-                        className="text-[#7e8783] hover:text-[#2c3330]"
+                        className="text-slate-500 hover:text-slate-900 cursor-pointer"
                       >
                         閉じる
                       </button>
                     </div>
                     {allMonthRecords[selectedDay].hasReport ? (
-                      <div className="space-y-1 text-[#3d4743] pt-1">
+                      <div className="space-y-1 text-slate-700 pt-1">
                         <p>業務時間：{allMonthRecords[selectedDay].workTime || '8:00'}</p>
                         <p>目標の評価：{allMonthRecords[selectedDay].goalEval}</p>
                         <p>良かったこと：{allMonthRecords[selectedDay].goodPoint}</p>
                         <p>課題点：{allMonthRecords[selectedDay].issuePoint}</p>
                       </div>
                     ) : (
-                      <p className="text-[#6c7571]">この日は気分の記録のみ行いました。</p>
+                      <p className="text-slate-600">この日は気分の記録のみ行いました。</p>
                     )}
                   </div>
                 )}
@@ -1234,27 +1242,27 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
               {/* 記録日数サマリーカード */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                  <p className="text-xs text-[#7e8783] mb-1.5">気持ちを記録した日</p>
-                  <p className="text-2xl font-bold text-[#262d2a]">
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                  <p className="text-xs font-medium text-slate-500 mb-1.5">気持ちを記録した日</p>
+                  <p className="text-2xl font-bold text-slate-900 tabular-nums">
                     {recordedDaysCount}
-                    <span className="text-xs font-normal text-[#6e7773] ml-1">日</span>
+                    <span className="text-xs font-medium text-slate-500 ml-1">日</span>
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                  <p className="text-xs text-[#7e8783] mb-1.5">日報を送った日</p>
-                  <p className="text-2xl font-bold text-[#262d2a]">
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                  <p className="text-xs font-medium text-slate-500 mb-1.5">日報を送った日</p>
+                  <p className="text-2xl font-bold text-slate-900 tabular-nums">
                     {reportedDaysCount}
-                    <span className="text-xs font-normal text-[#6e7773] ml-1">日</span>
+                    <span className="text-xs font-medium text-slate-500 ml-1">日</span>
                   </p>
                 </div>
               </div>
 
               {/* 最近の記録リスト */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                <h2 className="text-sm font-bold text-[#262d2a] mb-4">最近の記録</h2>
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <h2 className="text-sm font-bold text-slate-900 mb-4">最近の記録</h2>
 
-                <div className="divide-y divide-[#efeee9]">
+                <div className="divide-y divide-slate-100">
                   {recentRecordList.slice(0, 5).map((item) => {
                     const moodInfo = MOODS.find((m) => m.id === item.mood) || MOODS[2];
                     return (
@@ -1265,18 +1273,18 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span className="text-xs sm:text-sm font-bold text-[#262d2a]">
+                            <span className="text-xs sm:text-sm font-bold text-slate-900">
                               {item.dateStr}
                             </span>
-                            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f1f2f0] text-[#5c6662]">
+                            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
                               {moodInfo.label}
                             </span>
                             {item.hasReport ? (
-                              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3f1ec] text-[#286b56]">
+                              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
                                 日報あり
                               </span>
                             ) : (
-                              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f5f6f4] text-[#7c8581]">
+                              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
                                 気分のみ
                               </span>
                             )}
@@ -1284,27 +1292,27 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
                           {item.hasReport && (
                             <dl className="grid grid-cols-[76px_1fr] gap-y-1 text-xs mt-2">
-                              <dt className="text-[#8a938f]">業務時間</dt>
-                              <dd className="text-[#37403d] font-medium">{item.workTime || '8:00'}</dd>
+                              <dt className="text-slate-400">業務時間</dt>
+                              <dd className="text-slate-700 font-medium">{item.workTime || '8:00'}</dd>
 
                               {item.goalEval && (
                                 <>
-                                  <dt className="text-[#8a938f]">目標の評価</dt>
-                                  <dd className="text-[#37403d]">{item.goalEval}</dd>
+                                  <dt className="text-slate-400">目標の評価</dt>
+                                  <dd className="text-slate-700">{item.goalEval}</dd>
                                 </>
                               )}
 
                               {item.goodPoint && (
                                 <>
-                                  <dt className="text-[#8a938f]">良かったこと</dt>
-                                  <dd className="text-[#37403d]">{item.goodPoint}</dd>
+                                  <dt className="text-slate-400">良かったこと</dt>
+                                  <dd className="text-slate-700">{item.goodPoint}</dd>
                                 </>
                               )}
 
                               {item.issuePoint && (
                                 <>
-                                  <dt className="text-[#8a938f]">課題点</dt>
-                                  <dd className="text-[#37403d]">{item.issuePoint}</dd>
+                                  <dt className="text-slate-400">課題点</dt>
+                                  <dd className="text-slate-700">{item.issuePoint}</dd>
                                 </>
                               )}
                             </dl>
@@ -1325,27 +1333,27 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
             <div className="relative space-y-5">
               {/* 右上フローティング通知プレビュー（キャプチャ再現） */}
               {showNotifPreview && (
-                <div className="sm:absolute sm:-top-3 sm:-right-2 z-20 w-full sm:w-[330px] bg-white rounded-2xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.09)] border border-[#e8e7e1]">
+                <div className="sm:absolute sm:-top-3 sm:-right-2 z-20 w-full sm:w-[330px] bg-white rounded-2xl p-4 shadow-xl shadow-slate-900/10 border border-slate-200/80">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-4 rounded-full bg-[#e1f0eb] flex items-center justify-center text-[#2f7d64]">
+                      <span className="w-4 h-4 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
                         <Heart className="w-2.5 h-2.5 fill-current" />
                       </span>
-                      <span className="text-[11px] font-medium text-[#7e8783]">
+                      <span className="text-[11px] font-medium text-slate-500">
                         こころ日和 · いま
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowNotifPreview(false)}
-                      className="text-[#9aa39f] hover:text-[#2c3330] p-0.5 cursor-pointer"
+                      className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
                       aria-label="通知プレビューを閉じる"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <p className="text-xs font-bold text-[#262d2a] mb-3">
+                  <p className="text-xs font-bold text-slate-900 mb-3">
                     ひと息つきませんか？ いまの気持ちをぽちっと。
                   </p>
 
@@ -1362,7 +1370,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         className="flex flex-col items-center justify-center py-2 px-0.5 rounded-xl hover:scale-105 transition-transform cursor-pointer"
                       >
                         <MoodFaceIcon moodId={mood.id} size={24} />
-                        <span className="mt-1 text-[9px] font-bold text-[#37403d] tracking-tighter">
+                        <span className="mt-1 text-[9px] font-bold text-slate-700 tracking-tighter">
                           {mood.label}
                         </span>
                       </button>
@@ -1373,17 +1381,17 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
               {/* ヘッダー */}
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#262d2a]">通知の設定</h1>
-                <p className="text-xs text-[#858e8a] mt-1">
+                <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-slate-900 leading-tight">通知の設定</h1>
+                <p className="text-sm text-slate-500 mt-1">
                   気持ちを記録するきっかけを、あなたのタイミングで。
                 </p>
               </div>
 
               {/* 1. お知らせを受け取る */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6] flex items-center justify-between gap-4">
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-sm font-bold text-[#262d2a]">お知らせを受け取る</h2>
-                  <p className="text-xs text-[#858e8a] mt-1">
+                  <h2 className="text-sm font-bold text-slate-900">お知らせを受け取る</h2>
+                  <p className="text-xs text-slate-500 mt-1">
                     オフにしても記録はいつでもできます
                   </p>
                 </div>
@@ -1391,7 +1399,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                   type="button"
                   onClick={() => setReceiveNotifications(!receiveNotifications)}
                   className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 cursor-pointer ${
-                    receiveNotifications ? 'bg-[#327a63]' : 'bg-[#d4d6d5]'
+                    receiveNotifications ? 'bg-blue-600' : 'bg-slate-300'
                   }`}
                 >
                   <span
@@ -1404,22 +1412,22 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
               {/* 2. 通知する時間 */}
               <section
-                className={`bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6] transition-opacity ${
+                className={`bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 transition-opacity ${
                   receiveNotifications ? 'opacity-100' : 'opacity-50 pointer-events-none'
                 }`}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-bold text-[#262d2a]">通知する時間</h2>
+                  <h2 className="text-sm font-bold text-slate-900">通知する時間</h2>
                   <button
                     type="button"
                     onClick={handleAddNotifTime}
-                    className="px-3.5 py-1.5 rounded-full border border-[#e0dfd9] hover:bg-[#f7f7f4] text-xs font-semibold text-[#2c3330] transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
                   >
                     ＋ 時間を追加
                   </button>
                 </div>
 
-                <div className="divide-y divide-[#efeee9]">
+                <div className="divide-y divide-slate-100">
                   {notifTimes.map((item) => (
                     <div
                       key={item.id}
@@ -1429,7 +1437,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         type="time"
                         value={item.time}
                         onChange={(e) => handleChangeNotifTime(item.id, e.target.value)}
-                        className="border border-[#e0dfd9] rounded-xl px-3.5 py-2 text-sm font-bold text-[#262d2a] bg-white focus:outline-none focus:border-[#327a63]"
+                        className="border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10"
                       />
 
                       <div className="flex items-center gap-3.5">
@@ -1437,7 +1445,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                           type="button"
                           onClick={() => handleToggleNotifTime(item.id)}
                           className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
-                            item.enabled ? 'bg-[#327a63]' : 'bg-[#d4d6d5]'
+                            item.enabled ? 'bg-blue-600' : 'bg-slate-300'
                           }`}
                         >
                           <span
@@ -1449,7 +1457,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         <button
                           type="button"
                           onClick={() => handleDeleteNotifTime(item.id)}
-                          className="text-[#9aa39f] hover:text-[#5c6662] p-1 cursor-pointer"
+                          className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
                           aria-label="時間を削除"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1462,11 +1470,11 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
               {/* 3. 通知する曜日 */}
               <section
-                className={`bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6] transition-opacity ${
+                className={`bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 transition-opacity ${
                   receiveNotifications ? 'opacity-100' : 'opacity-50 pointer-events-none'
                 }`}
               >
-                <h2 className="text-sm font-bold text-[#262d2a] mb-3.5">通知する曜日</h2>
+                <h2 className="text-sm font-bold text-slate-900 mb-3.5">通知する曜日</h2>
                 <div className="flex flex-wrap gap-2">
                   {['月', '火', '水', '木', '金', '土', '日'].map((day) => {
                     const isSelected = notifDays.includes(day);
@@ -1477,8 +1485,8 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         onClick={() => handleToggleNotifDay(day)}
                         className={`w-9 h-9 rounded-full text-xs font-bold transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#e3f1ec] text-[#286b56] border border-[#b8ddd0]'
-                            : 'bg-white text-[#7e8783] border border-[#e4e3dd] hover:bg-[#f7f7f4]'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
                         }`}
                       >
                         {day}
@@ -1489,15 +1497,15 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
               </section>
 
               {/* 4. 通知の見え方 */}
-              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-[#ecebe6]">
-                <h2 className="text-sm font-bold text-[#262d2a]">通知の見え方</h2>
-                <p className="text-xs text-[#858e8a] mt-1 mb-4">
+              <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <h2 className="text-sm font-bold text-slate-900">通知の見え方</h2>
+                <p className="text-xs text-slate-500 mt-1 mb-4">
                   通知からそのまま、ワンタップで記録できるイメージです。
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowNotifPreview(true)}
-                  className="px-5 py-2.5 rounded-full border border-[#c9dcd5] text-[#2a6f59] hover:bg-[#f0f7f4] text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-full border border-blue-200 text-blue-700 hover:bg-blue-50 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   通知を試してみる
                 </button>

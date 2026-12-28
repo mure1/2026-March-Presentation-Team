@@ -20,9 +20,9 @@ type Leader = { id: number; name: string };
 type FormState = 'create' | User | null;
 
 const ROLE_BADGE: Record<Role, string> = {
-  superuser: 'bg-[#ece9f6] text-[#5b4f94]',
-  leader: 'bg-[#e3f1ec] text-[#266b56]',
-  member: 'bg-[#f1f1ed] text-[#5c6662]',
+  superuser: 'bg-indigo-50 text-indigo-700 border border-indigo-200/80',
+  leader: 'bg-blue-50 text-blue-700 border border-blue-200/80',
+  member: 'bg-slate-100 text-slate-600 border border-slate-200/80',
 };
 
 export default function UsersApp({
@@ -54,7 +54,7 @@ export default function UsersApp({
       {toast && (
         <div
           role="status"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#2c3330] text-white text-sm px-5 py-2.5 rounded-full shadow-lg"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-5 py-2.5 rounded-full shadow-lg"
         >
           {toast}
         </div>
@@ -63,8 +63,8 @@ export default function UsersApp({
       <div>
         <div className="flex items-end justify-between gap-3 mb-4">
           <div>
-            <h1 className="text-xl font-bold">ユーザー管理</h1>
-            <p className="text-xs text-[#858e8a] mt-1">
+            <h1 className="text-xl font-bold text-slate-900">ユーザー管理</h1>
+            <p className="text-xs text-slate-500 mt-1">
               {me.role === 'superuser'
                 ? 'リーダーとメンバーを追加・編集・削除できます。'
                 : 'メンバーを追加・編集・削除できます。'}
@@ -73,28 +73,28 @@ export default function UsersApp({
           <button
             type="button"
             onClick={() => setForm('create')}
-            className="inline-flex items-center gap-1.5 bg-[#357c65] hover:bg-[#296552] text-white text-sm font-bold px-4 py-2.5 rounded-full cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-sm cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             ユーザーを追加
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#ecebe6] shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           {users.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#858e8a]">ユーザーがまだいません。</p>
+            <p className="p-8 text-center text-sm text-slate-500">ユーザーがまだいません。</p>
           ) : (
-            <ul className="divide-y divide-[#efeee9]">
+            <ul className="divide-y divide-slate-100">
               {users.map((u) => (
-                <li key={u.id} className="flex items-center gap-3 px-4 sm:px-5 py-3.5">
-                  <div className="w-9 h-9 rounded-full bg-[#e3f1ec] text-[#2f7d64] font-semibold text-sm flex items-center justify-center shrink-0">
+                <li key={u.id} className="flex items-center gap-3 px-4 sm:px-5 py-3.5 hover:bg-blue-50/30 transition-colors">
+                  <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 font-semibold text-sm flex items-center justify-center shrink-0">
                     {u.name.charAt(0)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold truncate">{u.name}</p>
-                    <p className="text-xs text-[#8a938f] truncate">{u.email}</p>
+                    <p className="text-sm font-semibold text-slate-900 truncate">{u.name}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.email}</p>
                     {u.leaderName && (
-                      <p className="text-[11px] text-[#8a938f] truncate">
+                      <p className="text-[11px] text-slate-400 truncate">
                         所属先リーダー：{u.leaderName}
                         {u.role === 'leader' && '（メンバーを兼任）'}
                       </p>
@@ -107,7 +107,7 @@ export default function UsersApp({
                     type="button"
                     aria-label={`${u.name}を編集`}
                     onClick={() => setForm(u)}
-                    className="p-2 rounded-lg text-[#6e7773] hover:bg-[#f1f1ed] cursor-pointer"
+                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -115,7 +115,7 @@ export default function UsersApp({
                     type="button"
                     aria-label={`${u.name}を削除`}
                     onClick={() => setDeleting(u)}
-                    className="p-2 rounded-lg text-[#a14a3c] hover:bg-[#fbeeea] cursor-pointer"
+                    className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -177,7 +177,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 const inputCls =
-  'w-full border border-[#e0dfd9] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#327a63]';
+  'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10';
 
 function UserFormModal({
   editing,
@@ -292,7 +292,7 @@ function UserFormModal({
           <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm font-semibold text-[#5c6662] rounded-full hover:bg-[#f1f1ed] cursor-pointer">
             キャンセル
           </button>
-          <button type="submit" disabled={busy} className="px-5 py-2.5 text-sm font-bold text-white bg-[#357c65] hover:bg-[#296552] disabled:opacity-60 rounded-full cursor-pointer">
+          <button type="submit" disabled={busy} className="px-5 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-full cursor-pointer transition-colors">
             {busy ? '保存中…' : '保存'}
           </button>
         </div>
