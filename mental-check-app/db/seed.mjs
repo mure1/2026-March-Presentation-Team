@@ -4,7 +4,9 @@ import pg from 'pg';
 
 process.loadEnvFile?.('.env');
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL が未設定です（.env を確認してください）');
-if (process.env.NODE_ENV === 'production') throw new Error('本番ではシードを流せません');
+// パスワードが公開されているため、手元のDB以外には絶対に流さない
+if (!['localhost', '127.0.0.1'].includes(new URL(process.env.DATABASE_URL).hostname))
+  throw new Error('シードは手元のDB専用です（DATABASE_URL が localhost ではありません）');
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();

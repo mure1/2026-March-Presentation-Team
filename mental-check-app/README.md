@@ -79,4 +79,61 @@ SQL は `db/migrations/` に置きます。`-- Up Migration` と `-- Down Migrat
 
 - 権限の定義は `app/lib/roles.ts` の `MANAGEABLE` だけで決まります。
 - リーダーの管理（作成・降格・削除）はスーパーユーザーのみです。リーダー同士で締め出し合う事故を防ぐためです。
-- 本番では seed のアカウントを削除し、`LEADER_EMAIL` と SMTP 設定を変更してください。
+- 日報のメールは、所属先のリーダーに届きます。所属先がない人の分だけ `LEADER_EMAIL` に送ります。
+
+---
+
+## 公開する（Vercel + Neon。無料）
+
+Vercel の無料版（Hobby）は、個人または非商用の利用に限られます。報酬の出ない勉強会などが前提です。
+無料の公開先なので、**実在の人の記録は入れず、架空のデータだけ**を使ってください。
+
+### 1. DB を作る（Neon）
+
+1. [Neon](https://neon.com) に登録し、リージョン **AWS Asia Pacific (Singapore)** でプロジェクトを作ります（アプリ側も `vercel.json` でシンガポールにしてあります）。
+2. **Connect** から接続文字列を2つ控えます。**Connection pooling** がオンのものと、オフのものです。
+
+### 2. Vercel につなぐ
+
+このフォルダ（`mental-check-app`）で実行します。質問には、基本そのまま Enter で構いません。
+
+```bash
+npx vercel login
+```
+
+```bash
+npx vercel link
+```
+
+### 3. 環境変数を登録する
+
+Vercel の管理画面の **Settings > Environment Variables** で、**Production** だけに登録します。
+値はチャットやソースコードに書かないでください。
+
+| 名前 | 必須 | 内容 |
+|---|---|---|
+| `DATABASE_URL` | ○ | Neon の接続文字列（pooling オン） |
+| `DATABASE_URL_UNPOOLED` | ○ | Neon の接続文字列（pooling オフ）。テーブル作成に使う |
+| `INITIAL_ADMIN_EMAIL` | ○ | 最初のスーパーユーザーのメールアドレス |
+| `INITIAL_ADMIN_PASSWORD` | ○ | そのパスワード（12〜72文字） |
+| `SMTP_HOST` | メールを使うなら | Gmail なら `smtp.gmail.com`。未設定なら日報は保存だけして、メールは送らない |
+| `SMTP_PORT` | | `587`（省略時）か `465` |
+| `SMTP_USER` / `SMTP_PASS` | メールを使うなら | Gmail のアドレスと「アプリ パスワード」（通常のパスワードは不可。2段階認証が必要） |
+| `MAIL_FROM` | | 差出人。省略時は `SMTP_USER` |
+| `LEADER_EMAIL` | | 所属先のリーダーがいない人の日報の送り先 |
+
+### 4. 公開する
+
+```bash
+npx vercel --prod
+```
+
+テーブルの作成（マイグレーション）は、本番のビルド中に自動で行われます。表示された URL を開いてください。
+
+### 5. 公開後
+
+1. `INITIAL_ADMIN_EMAIL` のアドレスでログインします。ユーザーが1人もいないときだけ、この管理者が作られます。
+2. ユーザー管理でリーダー、メンバーの順に追加します。メールを試すなら、リーダーには実際に受信できる自分のアドレスを使います。
+3. ログインできたら、`INITIAL_ADMIN_PASSWORD` は消して構いません。
+
+更新するときは、もう一度 `npx vercel --prod` を実行します。開発用シード（`db:seed`）は本番に流さないでください。

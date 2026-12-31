@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   }
 
   const key = email.toLowerCase();
-  if (isLockedOut(key)) {
+  if (await isLockedOut(key)) {
     return Response.json(
       { error: '試行回数が多すぎます。しばらくしてからもう一度お試しください' },
       { status: 429 }
@@ -19,12 +19,12 @@ export async function POST(request: Request) {
 
   const user = await authenticate(email, password);
   if (!user) {
-    recordFailure(key);
+    await recordFailure(key);
     // どちらが間違いかは教えない
     return Response.json({ error: 'メールアドレスまたはパスワードが正しくありません' }, { status: 401 });
   }
 
-  clearFailures(key);
+  await clearFailures(key);
   await createSession(user.id);
   return Response.json({ user, redirect: homeFor(user.role) });
 }

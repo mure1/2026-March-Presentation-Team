@@ -1,0 +1,10 @@
+# Vercel に送らないもの（このファイルがあると .gitignore は使われない）
+.env*
+node_modules
+.next
+.vercel
+docs
+docker-compose.yml
+db/seed.*
+*.tsbuildinfo
+.DS_Store

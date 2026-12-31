@@ -1,6 +1,6 @@
 import { pool } from '../../lib/db';
 import { requireApiMember } from '../../lib/auth';
-import { sendMail } from '../../lib/mail';
+import { mailConfigured, sendMail } from '../../lib/mail';
 
 const MOOD_LABELS: Record<string, string> = {
   very_good: 'とても良い',
@@ -75,10 +75,18 @@ export async function POST(request: Request) {
   // メール失敗でも保存は成功扱い（ログに残す）
   let mailSent = false;
   try {
-    const d = new Date(`${report.date}T00:00:00+09:00`);
-    const label = `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
+    // 宛先は所属先のリーダー。所属なしの人の分だけ LEADER_EMAIL（任意）に送る
+    const leader = await pool.query('SELECT email FROM users WHERE id = $1', [auth.user.leaderId]);
+    const to: string | undefined = leader.rows[0]?.email ?? process.env.LEADER_EMAIL;
+    if (!mailConfigured() || !to) {
+      console.warn('メールの設定または宛先がないため、日報メールを送りませんでした');
+      return Response.json({ report, mailSent }, { status: 201 });
+    }
+    // サーバーの時刻設定（公開先は UTC）に左右されないよう、日付だけを UTC として扱う
+    const d = new Date(`${report.date}T00:00:00Z`);
+    const label = `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）`;
     await sendMail({
-      to: process.env.LEADER_EMAIL!,
+      to,
       subject: `【こころ日和】${auth.user.name}さんの日報（${label}）`,
       text: [
         `${auth.user.name}さんから日報が届きました。`,

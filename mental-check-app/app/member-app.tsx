@@ -60,7 +60,15 @@ const MOODS = [
 ];
 
 // カスタム表情アイコンコンポーネント（キャプチャの優しいタッチを再現）
-const MoodFaceIcon = ({ moodId, size = 36, active = true }) => {
+const MoodFaceIcon = ({
+  moodId,
+  size = 36,
+  active = true,
+}: {
+  moodId?: string;
+  size?: number;
+  active?: boolean;
+}) => {
   const mood = MOODS.find((m) => m.id === moodId) || MOODS[2];
   const strokeColor = active ? mood.color : '#9ca3af';
 
@@ -270,7 +278,30 @@ const getTodayJst = () => {
   };
 };
 
-const monthKey = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
+const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`;
+
+// カレンダー1日分の記録
+type DayRecord = {
+  dateStr: string;
+  mood: string;
+  hasReport: boolean;
+  workTime?: string;
+  goalEval?: string;
+  goodPoint?: string;
+  issuePoint?: string;
+  otherNote?: string;
+};
+
+// /api/reports が返す日報
+type Report = {
+  date: string;
+  mood: string;
+  workTime: string;
+  goalEval: string;
+  goodPoint: string;
+  issuePoint: string;
+  otherNote: string;
+};
 
 type MemberUser = {
   id: number;
@@ -298,8 +329,8 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // トースト通知（alertの代わり）
-  const [toastMessage, setToastMessage] = useState(null);
-  const showToast = (msg) => {
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage(null);
@@ -313,13 +344,13 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   const [savedQuickMemo, setSavedQuickMemo] = useState('');
 
   // リーダーからの質問と回答状態
-  const [leaderAnswer, setLeaderAnswer] = useState(null);
+  const [leaderAnswer, setLeaderAnswer] = useState<string | null>(null);
   const unreadQuestionCount = leaderAnswer ? 0 : 1;
 
   // 日報フォームの状態
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('18:00');
-  const [breakMinutes, setBreakMinutes] = useState(60);
+  const [breakMinutes, setBreakMinutes] = useState<number | string>(60);
   const [goalEval, setGoalEval] = useState('');
   const [goodPoint, setGoodPoint] = useState('');
   const [issuePoint, setIssuePoint] = useState('');
@@ -327,7 +358,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   const [todayReportSubmitted, setTodayReportSubmitted] = useState(false);
 
   // 過去の記録データ（今日の記録も動的にマージしてふりかえりに反映）
-  const [records, setRecords] = useState(() =>
+  const [records, setRecords] = useState<Record<string, DayRecord>>(() =>
     // デモ用の過去データは2026年12月のみ。今日より前の日だけ表示する
     today.year === 2026 && today.month === 12
       ? Object.fromEntries(
@@ -337,7 +368,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   );
 
   // カレンダーで選択された日付の詳細モーダル表示用
-  const [selectedDay, setSelectedDay] = useState(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
 
   // 通知設定の状態（キャプチャ再現）
@@ -354,23 +385,23 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     setNotifTimes((prev) => [...prev, { id: newId, time: '12:00', enabled: true }]);
   };
 
-  const handleToggleNotifTime = (id) => {
+  const handleToggleNotifTime = (id: number) => {
     setNotifTimes((prev) =>
       prev.map((item) => (item.id === id ? { ...item, enabled: !item.enabled } : item))
     );
   };
 
-  const handleChangeNotifTime = (id, newTime) => {
+  const handleChangeNotifTime = (id: number, newTime: string) => {
     setNotifTimes((prev) =>
       prev.map((item) => (item.id === id ? { ...item, time: newTime } : item))
     );
   };
 
-  const handleDeleteNotifTime = (id) => {
+  const handleDeleteNotifTime = (id: number) => {
     setNotifTimes((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleToggleNotifDay = (day) => {
+  const handleToggleNotifDay = (day: string) => {
     setNotifDays((prev) =>
       prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
     );
@@ -389,7 +420,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   }, [startTime, endTime, breakMinutes]);
 
   // 気持ちボタン押下時の処理
-  const handleSelectMood = (moodId) => {
+  const handleSelectMood = (moodId: string) => {
     setTodayMood(moodId);
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -401,7 +432,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   };
 
   // ひとことメモ保存処理
-  const handleSaveMemo = (e) => {
+  const handleSaveMemo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickMemo.trim()) {
       showToast('メモを入力してください');
@@ -413,13 +444,13 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   };
 
   // リーダーからの質問に回答
-  const handleAnswerQuestion = (choice) => {
+  const handleAnswerQuestion = (choice: string) => {
     setLeaderAnswer(choice);
     showToast(`「${choice}」と回答しました。リーダー画面に届きます`);
   };
 
   // DBの日報レコードを、カレンダー用の records 形式（日付の「日」をキー）に変換
-  const toRecordEntry = (r) => {
+  const toRecordEntry = (r: Report): [number, DayRecord] => {
     const [, m, d] = r.date.split('-').map(Number);
     const wd = WEEKDAYS[new Date(`${r.date}T00:00:00+09:00`).getDay()];
     return [
@@ -441,7 +472,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   useEffect(() => {
     fetch('/api/reports')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then(({ reports }) => {
+      .then(({ reports }: { reports: Report[] }) => {
         const thisMonth = reports.filter((r) => r.date.startsWith(currentMonthKey));
         setRecords((prev) => ({ ...prev, ...Object.fromEntries(thisMonth.map(toRecordEntry)) }));
       })
@@ -449,7 +480,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
   }, []);
 
   // 日報送信処理（DB保存 + リーダーへメール送信）
-  const handleSubmitReport = async (e) => {
+  const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const res = await fetch('/api/reports', {
@@ -472,7 +503,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
       showToast(
         mailSent
           ? '今日の日報を保存し、リーダーにメールしました！'
-          : '日報を保存しました（メール送信に失敗しました）'
+          : '日報を保存しました（リーダーへのメールは送れませんでした）'
       );
       setActiveTab('reflection');
     } catch (err) {
@@ -483,7 +514,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
 
   // ふりかえり用の集計（今日を含む全記録）。記録は当月分のみ保持している
   const isCurrentMonth = selectedMonth === currentMonthKey;
-  const allMonthRecords = useMemo(() => {
+  const allMonthRecords = useMemo((): Record<string, DayRecord> => {
     if (!isCurrentMonth) return {};
     return {
       ...records,
@@ -615,7 +646,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                         {item.label}
                       </span>
-                      {item.badge > 0 && (
+                      {(item.badge ?? 0) > 0 && (
                         <span
                           className={`w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold ${
                             isActive ? 'bg-white/20 text-white' : 'bg-indigo-500 text-white'
@@ -691,7 +722,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                     <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                     {item.label}
                   </span>
-                  {item.badge > 0 && (
+                  {(item.badge ?? 0) > 0 && (
                     <span
                       className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold ${
                         isActive ? 'bg-white/20 text-white' : 'bg-indigo-500 text-white'
