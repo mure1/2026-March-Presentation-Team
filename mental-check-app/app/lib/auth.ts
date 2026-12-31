@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { cache } from 'react';
+import { io } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
@@ -25,29 +26,34 @@ export const verifyPassword = (plain: string, hash: string) => bcrypt.compare(pl
 // 存在しないメールでも同じ時間がかかるようにするためのダミーハッシュ
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 
-// ---- ログイン試行の制限（メモリ内。開発用の簡易版。複数台構成ではDB/Redisに移すこと）----
-const attempts = new Map<string, { count: number; resetAt: number }>();
+// ---- ログイン試行の制限（10分間に5回まで。サーバーが複数台でも効くようDBで数える）----
 const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 10 * 60 * 1000;
+const WINDOW_MINUTES = 10;
 
-export function isLockedOut(key: string): boolean {
-  const a = attempts.get(key);
-  if (!a) return false;
-  if (a.resetAt < Date.now()) {
-    attempts.delete(key);
-    return false;
-  }
-  return a.count >= MAX_ATTEMPTS;
+export async function isLockedOut(key: string): Promise<boolean> {
+  const { rows } = await pool.query(
+    'SELECT 1 FROM login_attempts WHERE key_hash = $1 AND reset_at > now() AND count >= $2',
+    [sha256(key), MAX_ATTEMPTS]
+  );
+  return rows.length > 0;
 }
-export function recordFailure(key: string) {
-  const a = attempts.get(key);
-  if (!a || a.resetAt < Date.now()) attempts.set(key, { count: 1, resetAt: Date.now() + WINDOW_MS });
-  else a.count += 1;
+export async function recordFailure(key: string) {
+  // 期限切れの記録を掃除してから、1回分を足す
+  await pool.query('DELETE FROM login_attempts WHERE reset_at <= now()');
+  await pool.query(
+    `INSERT INTO login_attempts (key_hash, count, reset_at)
+     VALUES ($1, 1, now() + make_interval(mins => $2))
+     ON CONFLICT (key_hash) DO UPDATE SET count = login_attempts.count + 1`,
+    [sha256(key), WINDOW_MINUTES]
+  );
 }
-export const clearFailures = (key: string) => attempts.delete(key);
+export async function clearFailures(key: string) {
+  await pool.query('DELETE FROM login_attempts WHERE key_hash = $1', [sha256(key)]);
+}
 
 // ---- ログイン / ログアウト ----
 export async function authenticate(email: string, password: string): Promise<SessionUser | null> {
+  await createInitialAdmin(email);
   const { rows } = await pool.query(
     'SELECT id, name, email, role, leader_id, password_hash FROM users WHERE lower(email) = lower($1)',
     [email]
@@ -56,6 +62,25 @@ export async function authenticate(email: string, password: string): Promise<Ses
   const ok = await verifyPassword(password, u?.password_hash ?? DUMMY_HASH);
   if (!u || !ok) return null;
   return { id: u.id, name: u.name, email: u.email, role: u.role, leaderId: u.leader_id };
+}
+
+// 公開直後の、ユーザーが1人もいないDBに限り、環境変数の内容で最初のスーパーユーザーを作る
+async function createInitialAdmin(email: string) {
+  const adminEmail = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD ?? '';
+  if (!adminEmail || email.toLowerCase() !== adminEmail) return;
+  const { rows } = await pool.query('SELECT 1 FROM users LIMIT 1');
+  if (rows.length) return;
+  if (adminPassword.length < 12 || adminPassword.length > 72) {
+    console.error('INITIAL_ADMIN_PASSWORD は12〜72文字で設定してください');
+    return;
+  }
+  await pool.query(
+    `INSERT INTO users (name, email, password_hash, role)
+     SELECT '管理者', $1, $2, 'superuser' WHERE NOT EXISTS (SELECT 1 FROM users)
+     ON CONFLICT DO NOTHING`,
+    [adminEmail, await hashPassword(adminPassword)]
+  );
 }
 
 export async function createSession(userId: number) {
@@ -89,6 +114,8 @@ export async function destroySession() {
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
+  // pg は接続時に乱数を使う。画面の先読み中に実行されないよう、ここから先はリクエスト時に行う
+  await io();
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.email, u.role, u.leader_id AS "leaderId"
        FROM sessions s JOIN users u ON u.id = s.user_id

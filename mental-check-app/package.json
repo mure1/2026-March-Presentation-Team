@@ -2,9 +2,13 @@
   "name": "mental-check-app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:vercel": "node scripts/migrate-production.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations up",
@@ -14,6 +18,7 @@
     "db:reset": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js -m db/migrations down --count Infinity && npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.10",
     "bcryptjs": "^3.0.3",
     "lucide-react": "^1.88.0",
     "next": "16.5.1",
