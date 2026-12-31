@@ -3,6 +3,8 @@
 import React, { Suspense, useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import LogoutButton from './logout-button';
+import MoodFaceIcon from './components/mood-face-icon';
+import { formatJstTime, getMoodMeta, MOODS } from './lib/moods';
 import { adminMenuTitle, adminNavFor } from './lib/nav';
 import { ROLE_LABELS, type Role } from './lib/roles';
 import {
@@ -12,194 +14,12 @@ import {
   Bell,
   Heart,
   Check,
-  Clock,
   ChevronDown,
   Menu,
   X,
   Send,
   Sparkles,
 } from 'lucide-react';
-
-// 気持ち（ムード）の定義データ
-const MOODS = [
-  {
-    id: 'very_good',
-    label: 'とても良い',
-    color: '#059669',
-    bgLight: '#ecfdf5',
-    borderLight: '#a7f3d0',
-  },
-  {
-    id: 'good',
-    label: '良い',
-    color: '#2563eb',
-    bgLight: '#eff6ff',
-    borderLight: '#bfdbfe',
-  },
-  {
-    id: 'normal',
-    label: 'ふつう',
-    color: '#64748b',
-    bgLight: '#f8fafc',
-    borderLight: '#cbd5e1',
-  },
-  {
-    id: 'tired',
-    label: '少し疲れた',
-    color: '#d97706',
-    bgLight: '#fffbeb',
-    borderLight: '#fde68a',
-  },
-  {
-    id: 'hard',
-    label: 'つらい',
-    color: '#e11d48',
-    bgLight: '#fff1f2',
-    borderLight: '#fecdd3',
-  },
-];
-
-// カスタム表情アイコンコンポーネント（キャプチャの優しいタッチを再現）
-const MoodFaceIcon = ({ moodId, size = 36, active = true }) => {
-  const mood = MOODS.find((m) => m.id === moodId) || MOODS[2];
-  const strokeColor = active ? mood.color : '#9ca3af';
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="transition-transform duration-200"
-    >
-      {/* 外枠の円 */}
-      <circle
-        cx="20"
-        cy="20"
-        r="16.5"
-        stroke={strokeColor}
-        strokeWidth="2.2"
-        fill={active ? '#ffffff' : 'transparent'}
-      />
-
-      {/* 表情ごとの目と口 */}
-      {moodId === 'very_good' && (
-        <>
-          {/* 笑った目 */}
-          <path
-            d="M12.5 16.5C13.2 14.8 15.3 14.8 16 16.5"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M24 16.5C24.7 14.8 26.8 14.8 27.5 16.5"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          {/* 大きな笑顔 */}
-          <path
-            d="M13 22.5C14.5 26.8 25.5 26.8 27 22.5H13Z"
-            stroke={strokeColor}
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </>
-      )}
-
-      {moodId === 'good' && (
-        <>
-          {/* 丸い目 */}
-          <circle cx="14.5" cy="16.5" r="1.7" fill={strokeColor} />
-          <circle cx="25.5" cy="16.5" r="1.7" fill={strokeColor} />
-          {/* 優しい微笑み */}
-          <path
-            d="M14 23C16 26 24 26 26 23"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {moodId === 'normal' && (
-        <>
-          <circle cx="14.5" cy="16.5" r="1.7" fill={strokeColor} />
-          <circle cx="25.5" cy="16.5" r="1.7" fill={strokeColor} />
-          {/* まっすぐな口 */}
-          <line
-            x1="15"
-            y1="24"
-            x2="25"
-            y2="24"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {moodId === 'tired' && (
-        <>
-          {/* 少し下がった眉 */}
-          <path
-            d="M12.5 14L16 15"
-            stroke={strokeColor}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M27.5 14L24 15"
-            stroke={strokeColor}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <circle cx="14.5" cy="17.5" r="1.6" fill={strokeColor} />
-          <circle cx="25.5" cy="17.5" r="1.6" fill={strokeColor} />
-          {/* 控えめな口 */}
-          <line
-            x1="15.5"
-            y1="24.5"
-            x2="24.5"
-            y2="24.5"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {moodId === 'hard' && (
-        <>
-          {/* 困り眉 */}
-          <path
-            d="M12 15L16.5 13.5"
-            stroke={strokeColor}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M28 15L23.5 13.5"
-            stroke={strokeColor}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <circle cx="14.5" cy="17.5" r="1.6" fill={strokeColor} />
-          <circle cx="25.5" cy="17.5" r="1.6" fill={strokeColor} />
-          {/* への字の口 */}
-          <path
-            d="M14.5 25.5C16.5 23 23.5 23 25.5 25.5"
-            stroke={strokeColor}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-    </svg>
-  );
-};
 
 // 初期の過去記録データ（12月のカレンダー・履歴用）
 const INITIAL_RECORDS = {
@@ -306,11 +126,19 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     }, 3200);
   };
 
-  // 本日の状態
-  const [todayMood, setTodayMood] = useState('good');
-  const [recordedTime, setRecordedTime] = useState('09:15');
+  // 本日の状態（画面上の選択状態と、DBに保存済みの状態を分けて管理する）
+  const [todayMood, setTodayMood] = useState<string>('');
+  const [savedMoodRecord, setSavedMoodRecord] = useState<{
+    date: string;
+    mood: string;
+    memo: string;
+    recordedAt: string;
+  } | null>(null);
   const [quickMemo, setQuickMemo] = useState('');
-  const [savedQuickMemo, setSavedQuickMemo] = useState('');
+  const [savingMood, setSavingMood] = useState(false);
+
+  const recordedTime = savedMoodRecord ? formatJstTime(savedMoodRecord.recordedAt) : '';
+  const savedQuickMemo = savedMoodRecord?.memo ?? '';
 
   // リーダーからの質問と回答状態
   const [leaderAnswer, setLeaderAnswer] = useState(null);
@@ -388,28 +216,56 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     return `${h}:${m.toString().padStart(2, '0')}`;
   }, [startTime, endTime, breakMinutes]);
 
-  // 気持ちボタン押下時の処理
-  const handleSelectMood = (moodId) => {
+  // 気持ちアイコン押下時は画面上の選択状態だけを切り替える（API通信・DB保存はしない）
+  const handleSelectMood = (moodId: string) => {
     setTodayMood(moodId);
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    // デモ見栄えのため初期は09:15、クリック時は現在時刻または更新感を表示
-    setRecordedTime(`${hh}:${mm}`);
-    const label = MOODS.find((m) => m.id === moodId)?.label;
-    showToast(`「${label}」を記録しました`);
   };
 
-  // ひとことメモ保存処理
-  const handleSaveMemo = (e) => {
+  // 「メモを残す」ボタン押下時のみ API を呼び出し、気持ちとメモをDBに保存する
+  const handleSaveMemo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickMemo.trim()) {
-      showToast('メモを入力してください');
+    if (!todayMood) {
+      showToast('いまの気持ちを選んでください');
       return;
     }
-    setSavedQuickMemo(quickMemo.trim());
-    setQuickMemo('');
-    showToast('ひとことメモをリーダーに共有しました');
+    if (savingMood) return;
+    setSavingMood(true);
+    try {
+      const res = await fetch('/api/moods', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mood: todayMood, memo: quickMemo }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.record) {
+        showToast(data?.error ?? '記録の保存に失敗しました。もう一度お試しください');
+        return;
+      }
+      const record = data.record as { date: string; mood: string; memo: string; recordedAt: string };
+      setSavedMoodRecord(record);
+      setTodayMood(record.mood);
+      setQuickMemo(record.memo);
+
+      const [, mo, d] = record.date.split('-').map(Number);
+      const wd = WEEKDAYS[new Date(`${record.date}T00:00:00+09:00`).getDay()];
+      setRecords((prev) => {
+        const existing = prev[d];
+        return {
+          ...prev,
+          [d]: existing?.hasReport
+            ? { ...existing, mood: record.mood }
+            : { dateStr: `${mo}/${d} (${wd})`, mood: record.mood, hasReport: false },
+        };
+      });
+
+      const label = getMoodMeta(record.mood)?.label ?? record.mood;
+      showToast(`「${label}」を記録しました`);
+    } catch (err) {
+      console.error('気持ちの保存に失敗しました', err);
+      showToast('通信に失敗しました。もう一度お試しください');
+    } finally {
+      setSavingMood(false);
+    }
   };
 
   // リーダーからの質問に回答
@@ -437,7 +293,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     ];
   };
 
-  // 初回表示時にDBから日報履歴を取得
+  // 初回表示時にDBから日報履歴と気持ち記録を取得
   useEffect(() => {
     fetch('/api/reports')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
@@ -446,7 +302,33 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
         setRecords((prev) => ({ ...prev, ...Object.fromEntries(thisMonth.map(toRecordEntry)) }));
       })
       .catch((e) => console.error('日報履歴の取得に失敗しました', e));
-  }, []);
+
+    fetch('/api/moods')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then(({ moods, todayRecord }) => {
+        const thisMonthMoods = moods.filter((m: { date: string }) => m.date.startsWith(currentMonthKey));
+        setRecords((prev) => {
+          const next = { ...prev };
+          for (const m of thisMonthMoods) {
+            const [, mo, d] = m.date.split('-').map(Number);
+            const wd = WEEKDAYS[new Date(`${m.date}T00:00:00+09:00`).getDay()];
+            const existing = next[d];
+            if (existing?.hasReport) {
+              next[d] = { ...existing, mood: m.mood };
+            } else {
+              next[d] = { dateStr: `${mo}/${d} (${wd})`, mood: m.mood, hasReport: false };
+            }
+          }
+          return next;
+        });
+        if (todayRecord) {
+          setSavedMoodRecord(todayRecord);
+          setTodayMood(todayRecord.mood);
+          setQuickMemo(todayRecord.memo);
+        }
+      })
+      .catch((e) => console.error('気持ち履歴の取得に失敗しました', e));
+  }, [currentMonthKey]);
 
   // 日報送信処理（DB保存 + リーダーへメール送信）
   const handleSubmitReport = async (e) => {
@@ -456,7 +338,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mood: todayMood,
+          mood: todayMood || savedMoodRecord?.mood || 'normal',
           workTime: actualWorkHoursText,
           goalEval: goalEval || '未選択',
           goodPoint,
@@ -481,19 +363,21 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     }
   };
 
-  // ふりかえり用の集計（今日を含む全記録）。記録は当月分のみ保持している
+  // ふりかえり用の集計（保存済みの記録のみ反映）。記録は当月分のみ保持している
   const isCurrentMonth = selectedMonth === currentMonthKey;
   const allMonthRecords = useMemo(() => {
     if (!isCurrentMonth) return {};
+    if (records[today.day]) return records;
+    if (!savedMoodRecord) return records;
     return {
       ...records,
-      [today.day]: records[today.day] || {
+      [today.day]: {
         dateStr: `${today.month}/${today.day} (${WEEKDAYS[today.weekday]})`,
-        mood: todayMood,
+        mood: savedMoodRecord.mood,
         hasReport: false,
       },
     };
-  }, [records, todayMood, isCurrentMonth, today]);
+  }, [records, savedMoodRecord, isCurrentMonth, today]);
 
   const recordedDaysCount = Object.keys(allMonthRecords).length;
   const reportedDaysCount = Object.values(allMonthRecords).filter((r) => r.hasReport).length;
@@ -551,7 +435,11 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
     { id: 'notifications', label: '通知設定', icon: Bell },
   ];
 
-  const currentMoodObj = MOODS.find((m) => m.id === todayMood) || MOODS[1];
+  const currentMoodObj = getMoodMeta(todayMood);
+  const savedMoodMeta = getMoodMeta(savedMoodRecord?.mood);
+  const hasUnsavedMoodChanges =
+    !!savedMoodRecord &&
+    (todayMood !== savedMoodRecord.mood || quickMemo.trim() !== savedMoodRecord.memo);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#f0f4f9] text-slate-900 font-sans antialiased selection:bg-blue-100">
@@ -762,7 +650,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                     いまの気持ちは、どれに近いですか？
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    ひとつ押すだけで記録できます。日報は書かなくても大丈夫。
+                    気持ちを選んで「メモを残す」を押すと記録できます。メモは空欄でも大丈夫。
                   </p>
                 </div>
 
@@ -774,6 +662,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                       <button
                         key={mood.id}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => handleSelectMood(mood.id)}
                         style={{
                           backgroundColor: isSelected ? mood.bgLight : '#f8fafc',
@@ -796,15 +685,37 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                   })}
                 </div>
 
-                {/* 記録完了フィードバック＋ひとことメモ入力枠 */}
+                {/* 記録状態フィードバック＋ひとことメモ入力枠 */}
                 <div className="bg-blue-50/80 border border-blue-100 rounded-xl p-4 sm:p-5 transition-all">
                   <div className="mb-3">
-                    <p className="text-xs sm:text-sm font-bold text-blue-900">
-                      「{currentMoodObj.label}」を記録しました（{recordedTime}）
-                    </p>
-                    <p className="text-xs text-blue-700/80 mt-0.5">
-                      記録ありがとうございます。今日も自分のペースで。
-                    </p>
+                    {!savedMoodRecord && !currentMoodObj ? (
+                      <>
+                        <p className="text-xs sm:text-sm font-bold text-blue-900">
+                          気持ちを選んで「メモを残す」を押してください
+                        </p>
+                        <p className="text-xs text-blue-700/80 mt-0.5">
+                          アイコンを押しただけでは保存されません。ひとことメモは空欄でも大丈夫です。
+                        </p>
+                      </>
+                    ) : currentMoodObj && (!savedMoodRecord || hasUnsavedMoodChanges) ? (
+                      <>
+                        <p className="text-xs sm:text-sm font-bold text-blue-900">
+                          「{currentMoodObj.label}」を選択中です（まだ保存されていません）
+                        </p>
+                        <p className="text-xs text-blue-700/80 mt-0.5">
+                          「メモを残す」を押すと記録が保存されます。メモは空欄でも大丈夫です。
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs sm:text-sm font-bold text-blue-900">
+                          「{savedMoodMeta?.label}」を記録しました（{recordedTime}）
+                        </p>
+                        <p className="text-xs text-blue-700/80 mt-0.5">
+                          記録ありがとうございます。変更したい場合は選び直して「メモを残す」を押してください。
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   <form onSubmit={handleSaveMemo} className="flex flex-col sm:flex-row gap-2.5">
@@ -812,21 +723,27 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                       type="text"
                       value={quickMemo}
                       onChange={(e) => setQuickMemo(e.target.value)}
-                      placeholder="ひとことメモ（任意）"
+                      maxLength={500}
+                      placeholder="ひとことメモ（任意・空欄でも保存できます）"
                       className="flex-1 bg-white border border-blue-200/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                     />
                     <button
                       type="submit"
-                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors shrink-0 cursor-pointer"
+                      disabled={savingMood || !todayMood}
+                      className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors shrink-0 cursor-pointer"
                     >
-                      メモを残す
+                      {savingMood ? '保存中…' : 'メモを残す'}
                     </button>
                   </form>
 
-                  {savedQuickMemo && (
-                    <div className="mt-2.5 text-xs text-blue-900 bg-white/80 border border-blue-200/60 rounded-lg px-3 py-2 flex items-center justify-between">
-                      <span>送信済みメモ：「{savedQuickMemo}」</span>
-                      <span className="text-[11px] font-medium text-blue-600">リーダーに共有中</span>
+                  {savedMoodRecord && (savedQuickMemo || hasUnsavedMoodChanges) && (
+                    <div className="mt-2.5 text-xs text-blue-900 bg-white/80 border border-blue-200/60 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="truncate">
+                        {savedQuickMemo
+                          ? `保存済みメモ：「${savedQuickMemo}」`
+                          : `本日の保存済み：「${savedMoodMeta?.label}」（${recordedTime}）`}
+                      </span>
+                      <span className="text-[11px] font-medium text-blue-600 shrink-0">リーダーに共有中</span>
                     </div>
                   )}
                 </div>
@@ -892,7 +809,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                 <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
                   {[
                     ...recentDaysStrip,
-                    { label: '今日', mood: todayMood, isToday: true },
+                    { label: '今日', mood: savedMoodRecord?.mood ?? records[today.day]?.mood, isToday: true },
                   ].map((item, idx) => (
                     <div
                       key={idx}
@@ -1365,6 +1282,7 @@ function App({ user, initialTab }: { user: MemberUser; initialTab: string }) {
                         onClick={() => {
                           handleSelectMood(mood.id);
                           setShowNotifPreview(false);
+                          showToast(`「${mood.label}」を選択しました（ホームで「メモを残す」を押すと保存されます）`);
                         }}
                         style={{ backgroundColor: mood.bgLight }}
                         className="flex flex-col items-center justify-center py-2 px-0.5 rounded-xl hover:scale-105 transition-transform cursor-pointer"
